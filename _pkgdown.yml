@@ -109,6 +109,10 @@ articles:
     navbar: "Tutorials"
     contents:
       - articles/tutorial_rnaseq_workflow
+  - title: "Validation"
+    navbar: "Validation"
+    contents:
+      - replication_yang2024
 
 news:
   releases:

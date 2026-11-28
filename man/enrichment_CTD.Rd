@@ -32,8 +32,10 @@ enrichment_CTD(
     column named \code{stat} can be added with a signed ranking statistic
     (e.g. the moderated t-statistic from \code{limma::eBayes()});
     when present it is used directly for ranking, preserving directionality
-    and avoiding ties. When absent, the second column is transformed via
-    \code{-log10()} with a warning. The second column is ignored by ORA.
+    and avoiding ties. When absent, the second column must hold p-values:
+    it is transformed via \code{-log10()} with a warning, scored
+    one-sided (\code{scoreType = "pos"}), and values outside [0, 1]
+    stop the run. The second column is ignored by ORA.
   \item For \code{"CAMERA"} and \code{"GSVA"}: either a numeric
     expression matrix with genes in rows and samples in columns, or a
     \code{\link[SummarizedExperiment]{SummarizedExperiment}} whose
@@ -185,7 +187,12 @@ Four methods are available:
   \item{\strong{GSEA}}{Gene Set Enrichment Analysis. Uses a ranked gene list
     (ranked by the numeric column in the input, e.g. p-values or fold
     changes) to detect chemicals whose targets cluster toward the top or
-    bottom of the ranking. Uses \code{\link[fgsea]{fgsea}}.}
+    bottom of the ranking. Uses \code{\link[fgsea]{fgsea}}.
+    fgsea estimates p-values by sampling: two runs on the same input
+    can return different p-values and a different number of
+    significant chemicals, while enrichment scores and leading edges
+    do not change. Call \code{\link[base]{set.seed}} before the
+    analysis to make the result reproducible.}
   \item{\strong{CAMERA}}{Competitive gene-set test accounting for
     inter-gene correlation. Uses \code{\link[limma]{camera}}.
     Input: a numeric expression matrix (genes x samples) or a
@@ -233,6 +240,7 @@ genes <- data.frame(
     pvalue = c(0.001, 0.003, 0.01, 0.02, 0.05)
 )
 ora_results <- enrichment_CTD(genes, method = "ORA")
+set.seed(20261027L) # GSEA p-values depend on the random number generator
 gsea_results <- enrichment_CTD(genes, method = "GSEA")
 
 # CAMERA / GSVA: expression data plus, for CAMERA, design + contrast.

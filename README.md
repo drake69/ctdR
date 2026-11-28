@@ -13,7 +13,7 @@
 [![GitHub issues](https://img.shields.io/github/issues/drake69/ctdR)](https://github.com/drake69/ctdR/issues)
 [![GitHub stars](https://img.shields.io/github/stars/drake69/ctdR)](https://github.com/drake69/ctdR/stargazers)
 [![GitHub last commit](https://img.shields.io/github/last-commit/drake69/ctdR)](https://github.com/drake69/ctdR/commits/main)
-[![R version](https://img.shields.io/badge/R-%3E%3D%204.5-blue.svg)](https://www.r-project.org/)
+[![R version](https://img.shields.io/badge/R-%3E%3D%204.6-blue.svg)](https://www.r-project.org/)
 [![Bioconductor dependencies](https://img.shields.io/badge/Bioconductor-dependencies-green.svg)](https://www.bioconductor.org/)
 [![Documentation](https://img.shields.io/badge/docs-pkgdown-blue.svg)](https://luigicorsaro.com/ctdR/)
 <!-- badges: end -->
@@ -24,7 +24,7 @@
 
 > ⭐ **Find ctdR useful?** [**Star it on GitHub**](https://github.com/drake69/ctdR/stargazers) — it takes one second and helps other researchers discover the package.
 
-> ✅ **Bioconductor status**: accepted into [Bioconductor](https://bioconductor.org/packages/devel/bioc/html/ctdR.html), currently available in **Bioconductor devel (3.24)**. From the next Bioconductor release it will install from the standard repository (instructions below).
+> ✅ **Bioconductor status**: part of **[Bioconductor 3.24](https://bioconductor.org/packages/ctdR/)** since its release, installable with `BiocManager::install("ctdR")` (instructions below).
 
 ## Features
 
@@ -40,13 +40,13 @@ Additional features:
 - **Provenance tracking**: `ctd_provenance()` reports which CTD release an analysis ran on, read from the `Report created` line of the file's own header. CTD re-releases continuously and does not version its filenames, so this is what lets a result name the data behind it. Attached to every result, and readable from the cache before any analysis
 - **Size thresholds chosen for CTD**, not inherited: `minGSSize` defaults to 2 because the median chemical has 4 target genes, and there is no upper limit because no CTD gene set is large enough to be untestable. Chemicals the filter does leave out are reported rather than dropped in silence
 - **Automatic caching** — CTD data is parsed once and cached locally for fast repeated analyses
-- **Human-only filtering** — automatically restricts interactions to *Homo sapiens* (OrganismID 9606)
+- **Species**: human interactions by default; other species, several at once, or `"all"` with `import_CTD(organism = )`. With species other than human, symbol-keyed gene sets pool genes by symbol (orthology by homonymy, as on the CTD website)
 - **Auto-detected gene identifiers**: Entrez vs HGNC SYMBOL detected from `rownames()` of the input matrix or `SummarizedExperiment` (CAMERA / GSVA); override via `id_type`
 - **Visualization** — `plot_CTD()` auto-dispatches to bar/dot plot (ORA/GSEA/CAMERA) or heatmap (GSVA)
 
 ## Data Licensing Disclaimer
 
-> **This package does NOT bundle, redistribute, or embed any data from the Comparative Toxicogenomics Database.**
+> **This package does NOT bundle, redistribute, or embed any data from the Comparative Toxicogenomics Database.** The example interaction file it ships is synthetic, and the tables of the replication vignette hold counts and p-values only, no CTD records.
 >
 > CTD data are created and maintained by [NC State University](https://ncsu.edu/) and are subject to specific licensing terms and conditions. Users are solely responsible for:
 >
@@ -58,15 +58,26 @@ Additional features:
 
 ## Installation
 
-> **Status**: ctdR has been accepted into Bioconductor
-> ([package page](https://bioconductor.org/packages/devel/bioc/html/ctdR.html)).
-> For now it is available only in **Bioconductor devel (3.24)**: install it
-> from the devel repository as shown below. After the next Bioconductor
-> release it will be installable from the standard (release) repository.
+### From Bioconductor (recommended)
 
-### From Bioconductor devel (current installation method)
+ctdR is part of Bioconductor since release 3.24 and requires R 4.6 or later.
+Start R and enter:
 
-Start R (version "4.6") and enter:
+```r
+if (!require("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+BiocManager::install("ctdR")
+```
+
+Bioconductor dependencies are installed automatically. See the
+[package page](https://bioconductor.org/packages/ctdR/) for the current
+release version and build status.
+
+### From Bioconductor devel
+
+The development version of Bioconductor carries the changes made after the
+release. It requires the R version that the current devel cycle targets:
 
 ```r
 if (!require("BiocManager", quietly = TRUE))
@@ -74,20 +85,6 @@ if (!require("BiocManager", quietly = TRUE))
 
 ## The following initializes the development version of Bioconductor
 BiocManager::install(version = "devel")
-BiocManager::install("ctdR")
-```
-
-Bioconductor dependencies are installed automatically.
-
-### From Bioconductor release (after the next Bioconductor release)
-
-Once ctdR is part of a Bioconductor release, the standard installation is
-enough, with no need to switch to devel:
-
-```r
-if (!require("BiocManager", quietly = TRUE))
-    install.packages("BiocManager")
-
 BiocManager::install("ctdR")
 ```
 
@@ -102,23 +99,19 @@ devtools::install_github("drake69/ctdR")
 
 ### Step 1 — Download CTD data (once)
 
-Download **`CTD_chem_gene_ixns.csv.gz`** from the CTD website:
+Download **`CTD_chem_gene_ixns.csv.gz`** from the CTD downloads page in a browser (the site asks for a short check before serving the file):
 
-<https://ctdbase.org/reports/CTD_chem_gene_ixns.csv.gz>
+<https://ctdbase.org/downloads/>
 
-Decompress the file:
-
-```bash
-gunzip CTD_chem_gene_ixns.csv.gz
-```
+There is no need to decompress it: `import_CTD()` reads the `.gz` file directly.
 
 ### Step 2 — Import into ctdR (once)
 
 ```r
 library(ctdR)
 
-import_CTD("~/Downloads/CTD_chem_gene_ixns.csv")
-#> Reading CTD chemical-gene interactions from: ~/Downloads/CTD_chem_gene_ixns.csv
+import_CTD("~/Downloads/CTD_chem_gene_ixns.csv.gz")
+#> Reading CTD chemical-gene interactions from: ~/Downloads/CTD_chem_gene_ixns.csv.gz
 #> Filtered to 1234567 human interactions
 #> Mapping genes for 12345 chemicals (this may take a while)...
 #> CTD data cached successfully in: /Users/you/Library/Caches/ctdR
