@@ -111,6 +111,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: trufflesecurity/trufflehog@v3.99.7
+      - uses: trufflesecurity/trufflehog@v3.100.1
         with:
           extra_args: --only-verified
